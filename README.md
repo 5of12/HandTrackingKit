@@ -6,7 +6,7 @@ It gives you:
 
 - `HandTracker`: runs Vision hand pose detection on a `CVPixelBuffer` and returns up to N hands, sorted left to right.
 - `HandPose`: per-hand joints, a resolved left/right side, pinch strength, grab strength, pinch point and palm centre.
-- `HandPoseProcessor`: an `actor` wrapper with `async` calls that drops frames while busy.
+- `HandPoseProcessor`: an `actor` wrapper with `async` calls. It runs frames one at a time in order and does not drop any.
 - `HandStrengthEstimator`: the pinch and grab heuristics, usable on any joint dictionary.
 - `HandSkeletonLayout` and `AspectFillPointMapper`: bone chains for drawing, and mapping from Vision coordinates onto an aspect-fill camera preview.
 
@@ -65,10 +65,10 @@ If you prefer `async`/`await`:
 
 ```swift
 let processor = HandPoseProcessor()
-if let hands = await processor.process(pixelBuffer: buffer, orientation: .up, mirrorX: true) {
-    // nil means the frame was dropped because the previous one was still running
-}
+let hands = await processor.process(pixelBuffer: buffer, orientation: .up, mirrorX: true) ?? []
 ```
+
+The actor runs calls one at a time in the order they arrive. It does not drop frames, so if you send it every camera frame, a backlog can build up. Skip new frames while a call is in flight, for example with a flag you set before calling and clear when it returns.
 
 ## Example app
 
