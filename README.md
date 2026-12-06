@@ -1,6 +1,6 @@
 # HandTrackingKit
 
-Camera hand tracking for Apple platforms, built on the Vision framework. Extracted from [MIDIVision](https://github.com/5of12/MIDIVision).
+Camera hand tracking for Apple platforms, built on the Vision framework. Extracted from MIDIVision by 5of12.
 
 It gives you:
 
@@ -85,3 +85,7 @@ The project is generated from `project.yml`. After changing it, run `xcodegen ge
 ```bash
 swift test
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
