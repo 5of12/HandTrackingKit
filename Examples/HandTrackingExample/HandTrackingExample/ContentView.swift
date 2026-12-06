@@ -16,13 +16,28 @@ struct ContentView: View {
             case .idle, .running:
                 CameraPreview(session: camera.session, mirrored: camera.isMirrored)
                     .ignoresSafeArea()
+                GestureLayer(gestures: camera.gestures,
+                             frameSize: camera.frameSize,
+                             mirrored: camera.isMirrored)
+                    .ignoresSafeArea()
                 HandOverlay(hands: camera.hands,
                             frameSize: camera.frameSize,
                             mirrored: camera.isMirrored)
                     .ignoresSafeArea()
                 VStack {
+                    HStack {
+                        Text(camera.gestures.lastEvent)
+                            .font(.callout.weight(.medium))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(.black.opacity(0.55), in: Capsule())
+                        Button("Reset card") { camera.gestures.reset() }
+                            .buttonStyle(.borderedProminent)
+                    }
+                    .padding()
                     Spacer()
-                    HandStats(hands: camera.hands)
+                    HandStats(hands: camera.hands, grabbing: camera.gestures.grabbingSides)
                 }
             }
         }
@@ -89,6 +104,7 @@ struct HandOverlay: View {
 /// Pinch and grab readouts for each tracked hand.
 struct HandStats: View {
     let hands: [HandPose]
+    var grabbing: Set<HandSide> = []
 
     var body: some View {
         HStack(spacing: 12) {
@@ -97,7 +113,8 @@ struct HandStats: View {
             }
             ForEach(hands) { hand in
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(hand.label).font(.headline)
+                    Text(grabbing.contains(hand.side) ? "\(hand.label) · grab" : hand.label)
+                        .font(.headline)
                     meter("Pinch", hand.pinchStrength)
                     meter("Grab", hand.grabStrength)
                 }

@@ -10,7 +10,13 @@ It gives you:
 - `HandStrengthEstimator`: the pinch and grab heuristics, usable on any joint dictionary.
 - `HandSkeletonLayout` and `AspectFillPointMapper`: bone chains for drawing, and mapping from Vision coordinates onto an aspect-fill camera preview.
 
-Gesture recognition, MIDI, depth and UI are left to the app.
+Gestures, built on those strengths:
+
+- `HandGestureDetector`: pinch and grab start/end events with hysteresis, plus tap, double tap and triple tap.
+- `PinchDragTracker`: one-hand pinch-drag with begin, change and end phases.
+- `TwoHandPinchTracker`: pinch with both hands to zoom (scale) and rotate.
+
+What you do with them, such as MIDI, depth and UI, is left to the app.
 
 ## Requirements
 
@@ -70,9 +76,40 @@ let hands = await processor.process(pixelBuffer: buffer, orientation: .up, mirro
 
 The actor runs calls one at a time in the order they arrive. It does not drop frames, so if you send it every camera frame, a backlog can build up. Skip new frames while a call is in flight, for example with a flag you set before calling and clear when it returns.
 
+### Gestures
+
+Keep one of each recognizer and feed them every frame's hands, with the frame's timestamp in seconds:
+
+```swift
+var detector = HandGestureDetector()
+var drags = PinchDragTracker()
+var twoHands = TwoHandPinchTracker()
+
+func update(hands: [HandPose], timestamp: TimeInterval) {
+    for event in detector.process(hands: hands, timestamp: timestamp) {
+        if event.kind == .tap, event.tapCount == 2 {
+            print("\(event.side) double tap")
+        }
+    }
+
+    // Drag and zoom follow the detector's pinch state.
+    let pinching = detector.pinchingSides
+
+    if let pinch = twoHands.update(hands: hands, pinchingSides: pinching) {
+        print("zoom", pinch.scale, "rotate", pinch.rotation)
+    } else {
+        for drag in drags.update(hands: hands, pinchingSides: pinching) {
+            print(drag.side, drag.phase, drag.translation)
+        }
+    }
+}
+```
+
+All positions are Vision-normalized. `TwoHandPinch.rotation` is counter-clockwise-positive in Vision space (y up, unmirrored). For SwiftUI's `rotationEffect`, negate it, or use it as is when the preview is mirrored. Thresholds and tap timing are set with `HandGestureDetector.Configuration`.
+
 ## Example app
 
-`Examples/HandTrackingExample` is a SwiftUI app for iOS and macOS. It shows the front camera with a skeleton overlay and pinch/grab meters for each hand.
+`Examples/HandTrackingExample` is a SwiftUI app for iOS and macOS. It shows the front camera with a skeleton overlay and pinch/grab meters for each hand. It also demonstrates the gestures with a card you move by pinch-dragging with one hand and zoom and rotate by pinching with both hands. Taps show rings: one per tap, plus a ×2 or ×3 label for double and triple taps. A banner names the last gesture.
 
 1. Open `Examples/HandTrackingExample/HandTrackingExample.xcodeproj`.
 2. Select your development team under **Signing & Capabilities**.

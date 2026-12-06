@@ -21,6 +21,7 @@ final class CameraModel {
     let isMirrored = true
 
     let session = AVCaptureSession()
+    let gestures = GestureModel()
     @ObservationIgnored private var frameProcessor: FrameProcessor?
 
     func start() async {
@@ -65,10 +66,12 @@ final class CameraModel {
         }
         session.commitConfiguration()
 
-        let processor = FrameProcessor(mirrorX: isMirrored) { [weak self] hands, size in
+        let processor = FrameProcessor(mirrorX: isMirrored) { [weak self] hands, size, timestamp in
             Task { @MainActor in
-                self?.hands = hands
-                self?.frameSize = size
+                guard let self else { return }
+                self.hands = hands
+                self.frameSize = size
+                self.gestures.update(hands: hands, timestamp: timestamp, mirrored: self.isMirrored)
             }
         }
         output.setSampleBufferDelegate(processor, queue: processor.queue)
@@ -101,9 +104,9 @@ private final class FrameProcessor: NSObject, AVCaptureVideoDataOutputSampleBuff
     let queue = DispatchQueue(label: "HandTrackingExample.frames", qos: .userInitiated)
     private let tracker = HandTracker(confidenceThreshold: 0.3, maximumHandCount: 2)
     private let mirrorX: Bool
-    private let onHands: @Sendable ([HandPose], CGSize) -> Void
+    private let onHands: @Sendable ([HandPose], CGSize, TimeInterval) -> Void
 
-    init(mirrorX: Bool, onHands: @escaping @Sendable ([HandPose], CGSize) -> Void) {
+    init(mirrorX: Bool, onHands: @escaping @Sendable ([HandPose], CGSize, TimeInterval) -> Void) {
         self.mirrorX = mirrorX
         self.onHands = onHands
     }
@@ -114,7 +117,8 @@ private final class FrameProcessor: NSObject, AVCaptureVideoDataOutputSampleBuff
         guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
         let size = CGSize(width: CVPixelBufferGetWidth(pixelBuffer),
                           height: CVPixelBufferGetHeight(pixelBuffer))
+        let timestamp = CMSampleBufferGetPresentationTimeStamp(sampleBuffer).seconds
         let hands = (try? tracker.detectHands(in: pixelBuffer, orientation: .up, mirrorX: mirrorX)) ?? []
-        onHands(hands, size)
+        onHands(hands, size, timestamp)
     }
 }

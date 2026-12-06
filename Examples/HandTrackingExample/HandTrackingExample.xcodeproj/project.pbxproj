@@ -7,9 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		017EEAFBC699E401FF2951D4 /* GestureLayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F167804701B92B3CDBBB7ACD /* GestureLayer.swift */; };
 		4BC10804F49AE528191A5AD2 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58127DE792AA732CB3F6FDAF /* ContentView.swift */; };
 		582DF1B49F2761AC24F33ADA /* CameraPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C0BDAD7A748D87B442FA256 /* CameraPreview.swift */; };
 		5CB6DF4F6B11044DEC1E5164 /* CameraModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD857B0C7CE2A5936F76E882 /* CameraModel.swift */; };
+		82EE6C47135D6CF5E9D36B99 /* GestureModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA9ED53B04228EE7B18CF83B /* GestureModel.swift */; };
 		89DDC09FF60711024DC6A1EE /* HandTrackingExampleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FA5732B89396AEC6F89C7EA /* HandTrackingExampleApp.swift */; };
 		F4B4139FABFE2BFA868B5D7D /* HandTrackingKit in Frameworks */ = {isa = PBXBuildFile; productRef = BD79E0383B0FDFC3CAFCF398 /* HandTrackingKit */; };
 /* End PBXBuildFile section */
@@ -21,6 +23,8 @@
 		609D8A13AEA0FCA915667FCF /* HandTrackingExample.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HandTrackingExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1237A31D916147C541E88B8 /* HandTrackingKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = HandTrackingKit; path = ../..; sourceTree = SOURCE_ROOT; };
 		CD857B0C7CE2A5936F76E882 /* CameraModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraModel.swift; sourceTree = "<group>"; };
+		DA9ED53B04228EE7B18CF83B /* GestureModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GestureModel.swift; sourceTree = "<group>"; };
+		F167804701B92B3CDBBB7ACD /* GestureLayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GestureLayer.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -58,6 +62,8 @@
 				CD857B0C7CE2A5936F76E882 /* CameraModel.swift */,
 				5C0BDAD7A748D87B442FA256 /* CameraPreview.swift */,
 				58127DE792AA732CB3F6FDAF /* ContentView.swift */,
+				F167804701B92B3CDBBB7ACD /* GestureLayer.swift */,
+				DA9ED53B04228EE7B18CF83B /* GestureModel.swift */,
 				5FA5732B89396AEC6F89C7EA /* HandTrackingExampleApp.swift */,
 			);
 			path = HandTrackingExample;
@@ -138,6 +144,8 @@
 				5CB6DF4F6B11044DEC1E5164 /* CameraModel.swift in Sources */,
 				582DF1B49F2761AC24F33ADA /* CameraPreview.swift in Sources */,
 				4BC10804F49AE528191A5AD2 /* ContentView.swift in Sources */,
+				017EEAFBC699E401FF2951D4 /* GestureLayer.swift in Sources */,
+				82EE6C47135D6CF5E9D36B99 /* GestureModel.swift in Sources */,
 				89DDC09FF60711024DC6A1EE /* HandTrackingExampleApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
